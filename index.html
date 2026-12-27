@@ -115,12 +115,26 @@ function showStatus() {
   $("status").textContent = apiUrl ? "Đã nối API" : "Chưa nối API";
 }
 function scroll() { $("log").scrollTop = $("log").scrollHeight; }
+// Đổi ký hiệu công thức kiểu LaTeX và Markdown thành chữ thường dễ đọc
+function tidy(text) {
+  return text
+    .replace(/\\[()\[\]]|\$\$?/g, "")
+    .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)")
+    .replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
+    .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\cdot/g, "·")
+    .replace(/\\leq?(?![a-z])/g, "≤").replace(/\\geq?(?![a-z])/g, "≥").replace(/\\neq?(?![a-z])/g, "≠")
+    .replace(/\\pm/g, "±").replace(/\\Delta/g, "Δ").replace(/\\Omega/g, "Ω")
+    .replace(/\\(Rightarrow|to|rightarrow)/g, "→")
+    .replace(/\\text\{([^{}]*)\}/g, "$1")
+    .replace(/\^\{?2\}?/g, "²").replace(/\^\{?3\}?/g, "³")
+    .replace(/\*\*/g, "");
+}
 function add(role, text) {
   const div = document.createElement("div");
   div.className = "msg " + role;
   const name = document.createElement("b");
   name.textContent = role === "user" ? "Bạn" : "SocraticBot";
-  div.append(name, text); // chèn dạng chữ, không chạy mã HTML
+  div.append(name, role === "user" ? text : tidy(text)); // chèn dạng chữ, không chạy mã HTML
   $("list").append(div);
   $("welcome").hidden = true;
   scroll();
